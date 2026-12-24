@@ -38,7 +38,7 @@ export class ApiError extends Error {
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  body?: unknown;
+  body?: unknown | FormData;
   /** Set to false for public endpoints (no Authorization header, no refresh attempt). */
   auth?: boolean;
 };
@@ -78,17 +78,17 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, auth = true } = options;
-
+/** Sends the request with the access token; on 401 refreshes once and retries. */
+async function request(path: string, { method = 'GET', body, auth = true }: RequestOptions): Promise<Response> {
+  const isForm = body instanceof FormData;
   const send = () =>
     fetch(`${BASE_URL}${path}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(auth && tokens.access ? { Authorization: `Bearer ${tokens.access}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
 
   let res: Response;
@@ -106,7 +106,11 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
   }
+  return res;
+}
 
+export async function api<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
+  const res = await request(path, options);
   const text = await res.text();
   let data: unknown = null;
   if (text) {
@@ -118,4 +122,12 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
   }
   if (!res.ok) throw new ApiError(res.status, messageFrom(data, res.statusText));
   return data as T;
+}
+
+/** Authenticated file download: a plain link cannot carry the Authorization header. */
+export async function apiDownload(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const res = await request(path, {});
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  const match = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '');
+  return { blob: await res.blob(), filename: match ? match[1] : null };
 }

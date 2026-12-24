@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
-import { GuestOnly, RequireAuth } from '@/components/RouteGuards';
+import { GuestOnly, RequireAuth, RequireRole } from '@/components/RouteGuards';
 import { FullPageSpinner } from '@/components/ui/spinner';
 const AcceptInvitationPage = lazy(() => import('@/pages/auth/AcceptInvitationPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
@@ -12,6 +12,13 @@ const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'));
 const HomePage = lazy(() => import('@/pages/app/HomePage'));
 const SettingsPage = lazy(() => import('@/pages/app/SettingsPage'));
+const AppointmentsPage = lazy(() => import('@/pages/medic/AppointmentsPage'));
+const AvailabilityPage = lazy(() => import('@/pages/medic/AvailabilityPage'));
+const PatientsPage = lazy(() => import('@/pages/medic/PatientsPage'));
+const PatientDetailPage = lazy(() => import('@/pages/medic/PatientDetailPage'));
+const PaymentsPage = lazy(() => import('@/pages/medic/PaymentsPage'));
+const StockPage = lazy(() => import('@/pages/medic/StockPage'));
+const ReportsPage = lazy(() => import('@/pages/medic/ReportsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export default function App() {
@@ -36,6 +43,21 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
             <Route path="/settings" element={<SettingsPage />} />
+
+            {/* Clinic staff. The API checks the same roles; this only hides screens that would fail. */}
+            <Route element={<RequireRole roles={['DOCTOR', 'ASSISTANT', 'ADMIN']} />}>
+              <Route path="/appointments" element={<AppointmentsPage />} />
+              <Route path="/patients" element={<PatientsPage />} />
+              <Route path="/patients/:id" element={<PatientDetailPage />} />
+            </Route>
+            <Route element={<RequireRole roles={['DOCTOR']} />}>
+              <Route path="/availability" element={<AvailabilityPage />} />
+            </Route>
+            <Route element={<RequireRole roles={['DOCTOR', 'ADMIN']} />}>
+              <Route path="/payments" element={<PaymentsPage />} />
+              <Route path="/stock" element={<StockPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+            </Route>
           </Route>
         </Route>
 

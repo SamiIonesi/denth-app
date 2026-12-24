@@ -6,6 +6,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -123,5 +124,19 @@ export const Checkbox = forwardRef<
       </div>
       {error && <p className="text-sm text-signal">{error}</p>}
     </div>
+  );
+});
+
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }
+>(function Textarea({ className, invalid, ...rest }, ref) {
+  return (
+    <textarea
+      ref={ref}
+      aria-invalid={invalid || undefined}
+      className={cn(controlClass, 'h-auto min-h-24 py-2.5', invalid ? 'border-signal' : 'border-line', className)}
+      {...rest}
+    />
   );
 });

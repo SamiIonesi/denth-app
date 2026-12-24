@@ -1,4 +1,4 @@
-import { Home, Settings, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarCheck, CalendarClock, Home, Package, Settings, Users, Wallet, type LucideIcon } from 'lucide-react';
 import type { Role } from '@/auth/types';
 
 export type NavItem = { to: string; labelKey: string; icon: LucideIcon; roles?: Role[] };
@@ -9,6 +9,12 @@ export type NavItem = { to: string; labelKey: string; icon: LucideIcon; roles?: 
  */
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'shell.nav.home', icon: Home },
+  { to: '/appointments', labelKey: 'shell.nav.appointments', icon: CalendarCheck, roles: ['DOCTOR', 'ASSISTANT', 'ADMIN'] },
+  { to: '/patients', labelKey: 'shell.nav.patients', icon: Users, roles: ['DOCTOR', 'ASSISTANT', 'ADMIN'] },
+  { to: '/availability', labelKey: 'shell.nav.availability', icon: CalendarClock, roles: ['DOCTOR'] },
+  { to: '/payments', labelKey: 'shell.nav.payments', icon: Wallet, roles: ['DOCTOR', 'ADMIN'] },
+  { to: '/stock', labelKey: 'shell.nav.stock', icon: Package, roles: ['DOCTOR', 'ADMIN'] },
+  { to: '/reports', labelKey: 'shell.nav.reports', icon: BarChart3, roles: ['DOCTOR', 'ADMIN'] },
   { to: '/settings', labelKey: 'shell.nav.settings', icon: Settings },
 ];
 

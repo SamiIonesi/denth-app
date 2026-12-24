@@ -27,6 +27,15 @@ export class PrismaExceptionFilter implements ExceptionFilter {
         status = HttpStatus.CONFLICT;
         message = 'A record with the same unique value already exists.';
         break;
+      case 'P2039': // driver-adapter database error: RESTRICT foreign keys surface here (SQLSTATE 23001)
+        if (!/foreign key/i.test(exception.message)) {
+          this.logger.error(`${exception.code}: ${exception.message}`);
+          break;
+        }
+        status = HttpStatus.CONFLICT;
+        message =
+          'The record is referenced by other data and cannot be changed.';
+        break;
       case 'P2003': // foreign key violated (e.g. delete of a referenced row)
         status = HttpStatus.CONFLICT;
         message =

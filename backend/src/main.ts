@@ -21,6 +21,7 @@ async function bootstrap() {
   app.enableCors({
     origin: (process.env.FRONTEND_URL ?? 'http://localhost:5173').split(','),
     credentials: true,
+    exposedHeaders: ['Content-Disposition'],
   });
 
   // Reject unknown fields and convert query / body values to the DTO types.

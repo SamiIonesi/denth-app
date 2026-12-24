@@ -1,0 +1,104 @@
+/** Shapes returned by the backend, as the screens use them (verified against the running API). */
+export type PersonRef = { id: number; firstName: string; lastName: string };
+export type Specialization = { id: number; name: string };
+
+export type AppointmentStatus = 'REQUESTED' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+
+export type Appointment = {
+  id: number;
+  patientId: number;
+  doctorId: number;
+  dateTime: string;
+  status: AppointmentStatus;
+  patient: PersonRef & { phoneNo: string };
+  doctor: PersonRef & { clinicId: number; specialization: Specialization };
+  clinicMedicalService: {
+    id: number;
+    price: string;
+    medicalService: { id: number; name: string; estimatedDurationMin: number };
+  };
+};
+
+export type Slots = { doctorId: number; date: string; durationMin: number; slots: { start: string; time: string }[] };
+
+export type Doctor = PersonRef & {
+  clinicId: number;
+  specialization: Specialization;
+  clinic: { id: number; name: string; shortName: string };
+};
+
+export type ClinicService = {
+  id: number;
+  price: string;
+  medicalService: { id: number; name: string; estimatedDurationMin: number; specialization: Specialization | null };
+};
+
+export const WEEKDAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+export type AvailabilityPeriod = { id?: number; weekday: Weekday; startTime: string; endTime: string };
+export type TimeOff = { id: number; doctorId: number; startDate: string; endDate: string; reason: string | null };
+
+export type Patient = PersonRef & {
+  phoneNo: string;
+  city: { id: number; name: string } | null;
+  nationalId?: string | null;
+  birthDate?: string | null;
+  user: { email: string; active: boolean };
+};
+
+export type MedicalRecord = {
+  patient: PersonRef & { birthDate: string | null };
+  record: { id: number; medicalHistory: string; allergies: string; updatedAt: string };
+};
+
+export const DOCUMENT_TYPES = ['X_RAY', 'PRESCRIPTION', 'CONSENT_FORM', 'LAB_RESULT', 'OTHER'] as const;
+export type MedicalDocument = { id: number; treatmentId: number; type: string; filePath: string; uploadedAt: string };
+
+export type Treatment = {
+  id: number;
+  patientId: number;
+  appointmentId: number | null;
+  description: string;
+  date: string;
+  doctor: PersonRef;
+  items: {
+    clinicMedicalServiceId: number;
+    quantity: number;
+    unitPrice: string;
+    clinicMedicalService: { medicalService: { id: number; name: string } };
+  }[];
+  medicalDocuments: MedicalDocument[];
+  totals: { total: string; paid: string; pending: string; balance: string };
+};
+
+export type Payment = {
+  id: number;
+  patientId: number;
+  amount: string;
+  method: 'CASH' | 'CARD' | 'ONLINE';
+  status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+  date: string;
+  patient: PersonRef;
+  allocations: { treatmentId: number; amount: string; treatment: { id: number; description: string; date: string } }[];
+};
+
+export const STOCK_CATEGORIES = ['INSTRUMENT', 'MATERIAL', 'MEDICATION', 'EQUIPMENT'] as const;
+export type StockItem = {
+  id: number;
+  name: string;
+  category: (typeof STOCK_CATEGORIES)[number];
+  quantity: number;
+  minimumQuantity: number;
+  unit: string;
+};
+export type Supplier = { id: number; name: string; phoneNo: string; email: string; contactPerson: string | null };
+
+export type OrderStatus = 'SENT' | 'CONFIRMED' | 'DELIVERED';
+export type Order = {
+  id: number;
+  status: OrderStatus;
+  date: string;
+  supplier: { id: number; name: string; email: string };
+  doctor: PersonRef;
+  items: { id: number; quantity: number; unitPrice: string; stockItem: { id: number; name: string; unit: string } }[];
+};

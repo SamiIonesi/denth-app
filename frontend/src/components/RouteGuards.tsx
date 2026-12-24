@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import type { Role } from '@/auth/types';
 import { useAuth } from '@/auth/useAuth';
 import { safeRedirect } from '@/lib/safeRedirect';
 import { FullPageSpinner } from './ui/spinner';
@@ -27,4 +28,10 @@ export function GuestOnly() {
     return <Navigate to={safeRedirect((location.state as { from?: string } | null)?.from)} replace />;
   }
   return <Outlet />;
+}
+
+/** Pages for some roles only (the API enforces it too; this keeps people out of screens that would just fail). */
+export function RequireRole({ roles }: { roles: Role[] }) {
+  const { user } = useAuth();
+  return user && roles.includes(user.role) ? <Outlet /> : <Navigate to="/" replace />;
 }
