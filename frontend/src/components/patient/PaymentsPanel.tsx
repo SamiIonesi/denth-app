@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { useApiMutation, usePaged } from '@/lib/queries';
 import { useApiForm } from '@/lib/useApiForm';
+import { useAuth } from '@/auth/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Payment, Treatment } from '@/types/domain';
@@ -108,6 +109,9 @@ function PaymentForm({ patientId, onClose }: { patientId: number; onClose: () =>
 /** Payment list. With a patient it also lets staff record a payment; without one it is the clinic-wide ledger. */
 export function PaymentsPanel({ patientId }: { patientId?: number }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  // Patients only read their own payments; recording and refunding is for clinic staff.
+  const isStaff = user?.role !== 'PATIENT';
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [refunding, setRefunding] = useState<Payment | null>(null);
@@ -123,7 +127,7 @@ export function PaymentsPanel({ patientId }: { patientId?: number }) {
 
   const columns: Column<Payment>[] = [
     { key: 'date', header: t('common.date'), cell: (p) => <span className="font-medium">{formatDateTime(p.date)}</span> },
-    ...(patientId ? [] : [{ key: 'patient', header: t('appointments.patient'), cell: (p: Payment) => `${p.patient.firstName} ${p.patient.lastName}` }]),
+    ...(patientId || !isStaff ? [] : [{ key: 'patient', header: t('appointments.patient'), cell: (p: Payment) => `${p.patient.firstName} ${p.patient.lastName}` }]),
     { key: 'amount', header: t('payments.amount'), align: 'right', cell: (p) => formatMoney(p.amount) },
     { key: 'method', header: t('payments.method'), cell: (p) => t(`method.${p.method}`) },
     { key: 'for', header: t('payments.for'), cell: (p) => p.allocations.map((a) => a.treatment.description).join(', ').slice(0, 60) },
@@ -147,12 +151,15 @@ export function PaymentsPanel({ patientId }: { patientId?: number }) {
               columns={columns}
               rows={result.data}
               rowKey={(p) => p.id}
-              actions={(p) =>
-                p.status === 'COMPLETED' && (
-                  <Button size="sm" variant="ghost" onClick={() => setRefunding(p)}>
-                    {t('payments.refund')}
-                  </Button>
-                )
+              actions={
+                isStaff
+                  ? (p) =>
+                      p.status === 'COMPLETED' && (
+                        <Button size="sm" variant="ghost" onClick={() => setRefunding(p)}>
+                          {t('payments.refund')}
+                        </Button>
+                      )
+                  : undefined
               }
             />
             <Pagination page={page} total={result.total} limit={PAGE_SIZE} onPage={setPage} />

@@ -19,6 +19,10 @@ const PatientDetailPage = lazy(() => import('@/pages/medic/PatientDetailPage'));
 const PaymentsPage = lazy(() => import('@/pages/medic/PaymentsPage'));
 const StockPage = lazy(() => import('@/pages/medic/StockPage'));
 const ReportsPage = lazy(() => import('@/pages/medic/ReportsPage'));
+const BookAppointmentPage = lazy(() => import('@/pages/patient/BookAppointmentPage'));
+const MyAppointmentsPage = lazy(() => import('@/pages/patient/MyAppointmentsPage'));
+const MyRecordPage = lazy(() => import('@/pages/patient/MyRecordPage'));
+const MockCheckoutPage = lazy(() => import('@/pages/patient/MockCheckoutPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 export default function App() {
@@ -53,8 +57,20 @@ export default function App() {
             <Route element={<RequireRole roles={['DOCTOR']} />}>
               <Route path="/availability" element={<AvailabilityPage />} />
             </Route>
-            <Route element={<RequireRole roles={['DOCTOR', 'ADMIN']} />}>
+
+            {/* Patients */}
+            <Route element={<RequireRole roles={['PATIENT']} />}>
+              <Route path="/book" element={<BookAppointmentPage />} />
+              <Route path="/my/appointments" element={<MyAppointmentsPage />} />
+              <Route path="/my/record" element={<MyRecordPage />} />
+              <Route path="/payments/mock-checkout" element={<MockCheckoutPage />} />
+            </Route>
+
+            {/* The payments list is shared: staff see the ledger, a patient sees their own payments. */}
+            <Route element={<RequireRole roles={['DOCTOR', 'ADMIN', 'PATIENT']} />}>
               <Route path="/payments" element={<PaymentsPage />} />
+            </Route>
+            <Route element={<RequireRole roles={['DOCTOR', 'ADMIN']} />}>
               <Route path="/stock" element={<StockPage />} />
               <Route path="/reports" element={<ReportsPage />} />
             </Route>

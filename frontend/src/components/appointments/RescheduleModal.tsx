@@ -17,7 +17,7 @@ export function RescheduleModal({ appointment, onClose }: Props) {
       api(`/appointments/${appointment?.id}/reschedule`, { method: 'PATCH', body: { dateTime } }),
     invalidate: ['/appointments'],
     successKey: 'appointments.rescheduled',
-    errorMap: { 409: t('appointments.slotTaken') },
+    errorMap: { 409: t('appointments.slotTaken'), 400: t('appointments.tooLate') },
     onSuccess: onClose,
   });
 

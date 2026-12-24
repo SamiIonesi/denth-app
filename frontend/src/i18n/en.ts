@@ -116,6 +116,9 @@ const en: typeof ro = {
   },
   shell: {
     nav: {
+      book: 'Book appointment',
+      myAppointments: 'My appointments',
+      myRecord: 'My record',
       appointments: 'Appointments',
       patients: 'Patients',
       availability: 'Working hours',
@@ -138,9 +141,8 @@ const en: typeof ro = {
     status: 'Email status',
     verified: 'Confirmed',
     notVerified: 'Not confirmed',
-    soonPatient:
-      'Appointments, your medical record and chat with your doctor will appear here in the next stages.',
-    soonStaff: 'The calendar, patients, stock and reports will appear here in the next stages.',
+    soonPatient: 'Use the menu for your appointments, record and payments.',
+    soonStaff: 'Use the menu for appointments, patients, stock and reports.',
   },
   settings: {
     title: 'Settings',
@@ -193,6 +195,7 @@ const en: typeof ro = {
     OTHER: 'Other',
   },
   appointments: {
+    tooLate: 'This appointment can no longer be changed: the clinic requires notice. Please call the clinic.',
     title: 'Appointments',
     new: 'New appointment',
     newTitle: 'New appointment',
@@ -393,6 +396,47 @@ const en: typeof ro = {
     byCategory: 'By category',
     lowStock: 'Items below minimum',
     stockOk: 'All items are above their minimum.',
+  },
+  book: {
+    title: 'Book appointment',
+    intro: 'Choose the clinic, the doctor and the service, then a free time. The doctor confirms your booking.',
+    clinic: 'Clinic',
+    noDoctors: 'No doctors are available in this clinic right now.',
+  },
+  myAppointments: {
+    title: 'My appointments',
+    policy: 'You can cancel or move an appointment only at least 24 hours ahead. If you need help later, call the clinic.',
+    review: 'Rate',
+    cancelText: 'The time is released for other patients. You can book again at any time.',
+    cancelled: 'Appointment cancelled.',
+  },
+  review: {
+    title: 'Rate your visit',
+    score: 'Score',
+    stars: '{{count}} out of 5 stars',
+    comment: 'Comment (optional)',
+    send: 'Send rating',
+    sent: 'Thank you for your rating.',
+    already: 'You have already rated this visit.',
+    notAllowed: 'This visit cannot be rated.',
+  },
+  myRecord: {
+    title: 'My record',
+    intro: 'Here you see what the doctor noted, your treatments, documents (X-rays, prescriptions) and what is left to pay. Only the doctor can change the record.',
+    empty: 'Nothing noted.',
+    payOnline: 'Pay online',
+    cannotPay: 'This treatment cannot be paid online right now (you may already have a payment in progress, or nothing is left to pay).',
+    pendingPayment: 'You already have a payment in progress for this treatment.',
+  },
+  checkout: {
+    title: 'Online payment',
+    demo: 'Demo page: no card is charged. In a real setup the payment provider form appears here.',
+    pay: 'Pay',
+    decline: 'Cancel',
+    paid: 'Payment recorded.',
+    notPending: 'This payment is no longer pending.',
+    notAvailable: 'Simulated payment is not available.',
+    invalid: 'The payment link is not valid.',
   },
 };
 

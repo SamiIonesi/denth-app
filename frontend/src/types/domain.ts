@@ -102,3 +102,5 @@ export type Order = {
   doctor: PersonRef;
   items: { id: number; quantity: number; unitPrice: string; stockItem: { id: number; name: string; unit: string } }[];
 };
+
+export type Clinic = { id: number; name: string; shortName: string };

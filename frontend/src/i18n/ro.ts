@@ -115,6 +115,9 @@ const ro = {
   },
   shell: {
     nav: {
+      book: 'Programare nouă',
+      myAppointments: 'Programările mele',
+      myRecord: 'Dosarul meu',
       appointments: 'Programări',
       patients: 'Pacienți',
       availability: 'Program de lucru',
@@ -137,8 +140,8 @@ const ro = {
     status: 'Stare email',
     verified: 'Confirmat',
     notVerified: 'Neconfirmat',
-    soonPatient: 'Programările, dosarul medical și chatul cu medicul apar aici în următoarele etape.',
-    soonStaff: 'Calendarul, pacienții, stocurile și rapoartele apar aici în următoarele etape.',
+    soonPatient: 'Folosește meniul pentru programări, dosar și plăți.',
+    soonStaff: 'Folosește meniul pentru programări, pacienți, stocuri și rapoarte.',
   },
   settings: {
     title: 'Setări',
@@ -191,6 +194,7 @@ const ro = {
     OTHER: 'Altele',
   },
   appointments: {
+    tooLate: 'Programarea nu mai poate fi schimbată: regula clinicii cere un preaviz. Sună la clinică.',
     title: 'Programări',
     new: 'Programare nouă',
     newTitle: 'Programare nouă',
@@ -391,6 +395,47 @@ const ro = {
     byCategory: 'Pe categorii',
     lowStock: 'Articole sub stocul minim',
     stockOk: 'Toate articolele sunt peste stocul minim.',
+  },
+  book: {
+    title: 'Programare nouă',
+    intro: 'Alege clinica, medicul și serviciul, apoi o oră liberă. Programarea ajunge la medic pentru confirmare.',
+    clinic: 'Clinica',
+    noDoctors: 'Momentan nu avem medici disponibili în această clinică.',
+  },
+  myAppointments: {
+    title: 'Programările mele',
+    policy: 'Poți anula sau muta o programare doar cu cel puțin 24 de ore înainte. Dacă ai nevoie de ajutor mai târziu, sună la clinică.',
+    review: 'Evaluează',
+    cancelText: 'Ora se eliberează pentru alți pacienți. Poți face oricând o programare nouă.',
+    cancelled: 'Programarea a fost anulată.',
+  },
+  review: {
+    title: 'Evaluează vizita',
+    score: 'Nota',
+    stars: '{{count}} din 5 stele',
+    comment: 'Comentariu (opțional)',
+    send: 'Trimite evaluarea',
+    sent: 'Mulțumim pentru evaluare.',
+    already: 'Ai evaluat deja această vizită.',
+    notAllowed: 'Această vizită nu poate fi evaluată.',
+  },
+  myRecord: {
+    title: 'Dosarul meu',
+    intro: 'Aici vezi ce a notat medicul, tratamentele, documentele (radiografii, rețete) și ce mai ai de plătit. Dosarul se modifică doar de medic.',
+    empty: 'Nu există nimic notat.',
+    payOnline: 'Plătește online',
+    cannotPay: 'Acest tratament nu poate fi plătit online acum (poate ai deja o plată în curs sau nu mai ai nimic de plătit).',
+    pendingPayment: 'Ai deja o plată în curs pentru acest tratament.',
+  },
+  checkout: {
+    title: 'Plată online',
+    demo: 'Pagină demonstrativă: nu se debitează niciun card. Într-un mediu real, aici apare formularul furnizorului de plăți.',
+    pay: 'Plătește',
+    decline: 'Renunț',
+    paid: 'Plata a fost înregistrată.',
+    notPending: 'Această plată nu mai este în așteptare.',
+    notAvailable: 'Plata simulată nu este disponibilă.',
+    invalid: 'Linkul de plată nu este valid.',
   },
 };
 
