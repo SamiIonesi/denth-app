@@ -1,6 +1,7 @@
 import {
   Injectable,
   ConflictException,
+  ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -117,7 +118,7 @@ export class AuthService {
       process.env.REQUIRE_EMAIL_VERIFICATION === 'true' &&
       !user.emailVerified
     ) {
-      throw new UnauthorizedException('Please verify your email first.');
+      throw new ForbiddenException('Please verify your email first.');
     }
 
     const payload = { sub: user.id, role: user.role };

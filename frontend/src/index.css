@@ -1,0 +1,57 @@
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/bricolage-grotesque';
+@import 'tailwindcss';
+
+/*
+  Design tokens. Palette: enamel (page), spruce (brand), ink (text), brass (one accent, "free slot"),
+  signal (errors). Slot motif = 30 minute blocks, the core object of the app.
+*/
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, sans-serif;
+
+  --color-enamel: #f4f7f6;
+  --color-paper: #ffffff;
+  --color-mist: #dde6e3;
+  --color-line: #cbd8d4;
+  --color-ink: #12201f;
+  --color-ink-soft: #4a5e5b;
+  --color-spruce: #0f3f3b;
+  --color-spruce-deep: #0a2b28;
+  --color-spruce-soft: #e1eeeb;
+  --color-brass: #e3b34c;
+  --color-signal: #b9382b;
+  --color-signal-soft: #fbe9e6;
+  --color-ok: #1f7a53;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-enamel text-ink font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-spruce);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
