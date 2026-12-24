@@ -13,6 +13,14 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { BadRequestException } from '@nestjs/common';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { EmailService } from '../email/email.service';
+import {
+  links,
+  resetPasswordTemplate,
+  verifyEmailTemplate,
+} from '../email/email.templates';
 
 /**
  * Handles authentication-related business logic: registration,
@@ -24,6 +32,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly email: EmailService,
   ) {}
 
   /**
@@ -54,18 +63,27 @@ export class AuthService {
         role: 'PATIENT',
         emailVerificationToken,
         emailVerificationExpiresAt,
+        gdprConsent: true,
+        gdprConsentDate: new Date(),
+        preferredLanguage: dto.preferredLanguage ?? 'ro',
         patient: {
           create: {
             firstName: dto.firstName,
             lastName: dto.lastName,
             phoneNo: dto.phoneNo,
+            // Every patient starts with an (empty) medical record.
+            medicalRecord: { create: { medicalHistory: '', allergies: '' } },
           },
         },
       },
       include: { patient: true },
     });
 
-    // TODO: send verification email once EmailService exists
+    await this.sendVerificationEmail(
+      user.email,
+      emailVerificationToken,
+      user.preferredLanguage,
+    );
 
     return {
       id: user.id,
@@ -82,7 +100,7 @@ export class AuthService {
       where: { email: dto.email },
     });
 
-    if (!user) {
+    if (!user || !user.active) {
       throw new UnauthorizedException('Invalid email or password.');
     }
 
@@ -93,6 +111,13 @@ export class AuthService {
 
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid email or password.');
+    }
+
+    if (
+      process.env.REQUIRE_EMAIL_VERIFICATION === 'true' &&
+      !user.emailVerified
+    ) {
+      throw new UnauthorizedException('Please verify your email first.');
     }
 
     const payload = { sub: user.id, role: user.role };
@@ -125,8 +150,16 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token.');
     }
 
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, role: true, active: true },
+    });
+    if (!user || !user.active) {
+      throw new UnauthorizedException('Invalid or expired refresh token.');
+    }
+
     const accessToken = await this.jwtService.signAsync(
-      { sub: payload.sub, role: payload.role },
+      { sub: user.id, role: user.role },
       {
         secret: process.env.JWT_ACCESS_SECRET,
         expiresIn: Number(process.env.JWT_ACCESS_EXPIRES_IN),
@@ -186,7 +219,11 @@ export class AuthService {
         data: { passwordResetToken, passwordResetExpiresAt },
       });
 
-      // TODO: send reset email once EmailService exists
+      const mail = resetPasswordTemplate(
+        user.preferredLanguage,
+        links.resetPassword(passwordResetToken),
+      );
+      await this.email.send(user.email, mail.subject, mail.text);
     }
 
     return {
@@ -226,5 +263,66 @@ export class AuthService {
     });
 
     return { message: 'Password reset successfully.' };
+  }
+
+  /**
+   * Changes the password of a logged-in user after checking the old one.
+   */
+  async changePassword(userId: number, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const matches = await argon2.verify(user.passwordHash, dto.currentPassword);
+    if (!matches) {
+      throw new BadRequestException('Current password is incorrect.');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await argon2.hash(dto.newPassword) },
+    });
+
+    return { message: 'Password changed successfully.' };
+  }
+
+  /**
+   * Sends a new verification email. Always answers with the same message
+   * so it cannot be used to discover which emails are registered.
+   */
+  async resendVerification(dto: ResendVerificationDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (user && !user.emailVerified) {
+      const token = crypto.randomBytes(32).toString('hex');
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerificationToken: token,
+          emailVerificationExpiresAt: new Date(Date.now() + 24 * 3600 * 1000),
+        },
+      });
+      await this.sendVerificationEmail(
+        user.email,
+        token,
+        user.preferredLanguage,
+      );
+    }
+
+    return {
+      message: 'If the account needs verification, a new link has been sent.',
+    };
+  }
+
+  private async sendVerificationEmail(
+    to: string,
+    token: string,
+    lang: 'ro' | 'en',
+  ) {
+    const mail = verifyEmailTemplate(lang, links.verifyEmail(token));
+    await this.email.send(to, mail.subject, mail.text);
   }
 }

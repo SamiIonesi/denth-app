@@ -1,4 +1,13 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import {
+  Equals,
+  IsBoolean,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 /**
  * Shape of the data a patient must send to self-register.
@@ -24,4 +33,13 @@ export class RegisterPatientDto {
   @IsString()
   @IsNotEmpty()
   phoneNo!: string;
+
+  /** Explicit GDPR consent is mandatory (stored with a timestamp). */
+  @IsBoolean()
+  @Equals(true, { message: 'GDPR consent must be accepted.' })
+  gdprConsent!: boolean;
+
+  @IsOptional()
+  @IsIn(['ro', 'en'])
+  preferredLanguage?: 'ro' | 'en';
 }
