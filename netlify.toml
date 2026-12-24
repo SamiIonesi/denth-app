@@ -1,0 +1,14 @@
+# Frontend (Vite + React). VITE_API_URL is set in the Netlify dashboard (Site configuration > Environment variables).
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+  [build.environment]
+    NODE_VERSION = "22"
+
+# Single-page app: every path (e.g. /verify-email?token=...) must serve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

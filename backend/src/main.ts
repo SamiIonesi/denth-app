@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
@@ -12,7 +13,12 @@ import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter'
  */
 async function bootstrap() {
   // rawBody: needed to verify the signature of payment provider webhooks.
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    rawBody: true,
+  });
+
+  // Behind the hosting platform's proxy: use the real client IP (rate limiting, audit log).
+  if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
 
   // Security headers (the API only returns JSON / files, so no CSP needed).
   app.use(helmet({ contentSecurityPolicy: false }));
@@ -34,8 +40,11 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new PrismaExceptionFilter());
 
-  // Interactive API documentation at /docs (disabled in production).
-  if (process.env.NODE_ENV !== 'production') {
+  // Interactive API documentation at /docs (off in production unless ENABLE_DOCS=true).
+  if (
+    process.env.NODE_ENV !== 'production' ||
+    process.env.ENABLE_DOCS === 'true'
+  ) {
     const config = new DocumentBuilder()
       .setTitle('DenTh API')
       .setDescription('Dental clinic management - REST API')
