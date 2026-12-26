@@ -28,6 +28,12 @@ import {
  * login, and (later) email verification, password reset, and
  * account invitations for doctors/assistants.
  */
+/** Token lifetimes in seconds; the env vars are optional (defaults: 15 minutes / 7 days). */
+const ACCESS_TOKEN_TTL_SEC = Number(process.env.JWT_ACCESS_EXPIRES_IN ?? 900);
+const REFRESH_TOKEN_TTL_SEC = Number(
+  process.env.JWT_REFRESH_EXPIRES_IN ?? 604800,
+);
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -125,12 +131,12 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: process.env.JWT_ACCESS_SECRET,
-      expiresIn: Number(process.env.JWT_ACCESS_EXPIRES_IN),
+      expiresIn: ACCESS_TOKEN_TTL_SEC,
     });
 
     const refreshToken = await this.jwtService.signAsync(payload, {
       secret: process.env.JWT_REFRESH_SECRET,
-      expiresIn: Number(process.env.JWT_REFRESH_EXPIRES_IN),
+      expiresIn: REFRESH_TOKEN_TTL_SEC,
     });
 
     return { accessToken, refreshToken };
@@ -163,7 +169,7 @@ export class AuthService {
       { sub: user.id, role: user.role },
       {
         secret: process.env.JWT_ACCESS_SECRET,
-        expiresIn: Number(process.env.JWT_ACCESS_EXPIRES_IN),
+        expiresIn: ACCESS_TOKEN_TTL_SEC,
       },
     );
 
