@@ -220,6 +220,9 @@ const ro = {
     booked: 'Programarea a fost creată.',
     conflict: 'Starea programării s-a schimbat între timp. Reîncarcă lista.',
     slotTaken: 'Ora aleasă nu mai este liberă. Alege alta.',
+    clinic: 'Clinica',
+    allClinics: 'Toate clinicile',
+    otherClinic: 'Programare din altă clinică: o poți vedea, dar nu o poți modifica.',
   },
   availability: {
     title: 'Program de lucru',
@@ -245,6 +248,7 @@ const ro = {
     back: 'Înapoi la pacienți',
     contact: 'Date de contact',
     birthDate: 'Data nașterii',
+    noMedicalAccess: 'Dosarul, tratamentele și plățile pot fi văzute doar de medicii clinicilor la care pacientul are legătură (programare sau clinică preferată).',
   },
   record: {
     title: 'Dosar medical',

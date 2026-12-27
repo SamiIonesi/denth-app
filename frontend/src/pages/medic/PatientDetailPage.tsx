@@ -7,6 +7,7 @@ import { BookingModal } from '@/components/appointments/BookingModal';
 import { MedicalRecordPanel } from '@/components/patient/MedicalRecordPanel';
 import { PaymentsPanel } from '@/components/patient/PaymentsPanel';
 import { TreatmentsPanel } from '@/components/patient/TreatmentsPanel';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { PageHeader, Panel } from '@/components/ui/page-header';
 import { QueryState } from '@/components/ui/query-state';
@@ -61,7 +62,8 @@ export default function PatientDetailPage() {
                 )}
               </dl>
             </Panel>
-            {isDoctor && (
+            {isDoctor && !p.medicalAccess && <Alert tone="info">{t('patients.noMedicalAccess')}</Alert>}
+            {isDoctor && p.medicalAccess && (
               <>
                 <Tabs
                   value={tab}

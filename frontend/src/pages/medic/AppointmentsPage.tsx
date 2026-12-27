@@ -14,8 +14,8 @@ import { Pagination } from '@/components/ui/pagination';
 import { QueryState } from '@/components/ui/query-state';
 import { api } from '@/lib/api';
 import { dayEndIso, dayStartIso, formatDateTime, today } from '@/lib/format';
-import { useApiMutation, usePaged } from '@/lib/queries';
-import type { Appointment, AppointmentStatus } from '@/types/domain';
+import { useApiMutation, useApiQuery, usePaged } from '@/lib/queries';
+import type { Appointment, AppointmentStatus, Clinic } from '@/types/domain';
 
 const STATUSES: AppointmentStatus[] = ['REQUESTED', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
 const PAGE_SIZE = 20;
@@ -24,6 +24,8 @@ export default function AppointmentsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [status, setStatus] = useState('');
+  const [clinicId, setClinicId] = useState('');
+  const clinics = useApiQuery<Clinic[]>('/clinics');
   const [from, setFrom] = useState(today());
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
@@ -33,6 +35,7 @@ export default function AppointmentsPage() {
 
   const list = usePaged<Appointment>('/appointments', {
     status,
+    clinicId: clinicId || undefined,
     from: from ? dayStartIso(from) : undefined,
     to: to ? dayEndIso(to) : undefined,
     page,
@@ -49,19 +52,18 @@ export default function AppointmentsPage() {
   });
 
   const canComplete = user?.role === 'DOCTOR' || user?.role === 'ADMIN';
-  const showDoctor = user?.role !== 'DOCTOR';
 
   const columns: Column<Appointment>[] = [
     { key: 'when', header: t('appointments.when'), cell: (a) => <span className="font-medium">{formatDateTime(a.dateTime)}</span> },
     { key: 'patient', header: t('appointments.patient'), cell: (a) => `${a.patient.firstName} ${a.patient.lastName}` },
     { key: 'service', header: t('appointments.service'), cell: (a) => a.clinicMedicalService.medicalService.name },
-    ...(showDoctor
-      ? [{ key: 'doctor', header: t('appointments.doctor'), cell: (a: Appointment) => `${a.doctor.firstName} ${a.doctor.lastName}` }]
-      : []),
+    { key: 'doctor', header: t('appointments.doctor'), cell: (a) => `${a.doctor.firstName} ${a.doctor.lastName}` },
+    { key: 'clinic', header: t('appointments.clinic'), cell: (a) => a.doctor.clinic.shortName },
     { key: 'status', header: t('common.status'), cell: (a) => <StatusBadge status={a.status} /> },
   ];
 
   const actions = (a: Appointment) => {
+    if (!a.editable) return <span className="text-xs text-ink-soft">{t('appointments.otherClinic')}</span>;
     const open = a.status === 'REQUESTED' || a.status === 'CONFIRMED';
     return (
       <>
@@ -98,7 +100,19 @@ export default function AppointmentsPage() {
         </Button>
       </PageHeader>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-4">
+        <Field label={t('appointments.clinic')}>
+          {(id) => (
+            <Select id={id} value={clinicId} onChange={(e) => { setClinicId(e.target.value); setPage(1); }}>
+              <option value="">{t('appointments.allClinics')}</option>
+              {clinics.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
         <Field label={t('common.status')}>
           {(id) => (
             <Select id={id} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>

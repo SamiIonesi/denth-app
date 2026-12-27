@@ -11,7 +11,9 @@ export type Appointment = {
   dateTime: string;
   status: AppointmentStatus;
   patient: PersonRef & { phoneNo: string };
-  doctor: PersonRef & { clinicId: number; specialization: Specialization };
+  doctor: PersonRef & { clinicId: number; clinic: Clinic; specialization: Specialization };
+  /** False for appointments of another clinic: staff can see them but not change them. */
+  editable: boolean;
   clinicMedicalService: {
     id: number;
     price: string;
@@ -44,6 +46,8 @@ export type Patient = PersonRef & {
   nationalId?: string | null;
   birthDate?: string | null;
   user: { email: string; active: boolean };
+  /** Only on the detail call: true when the logged-in doctor may open the medical tabs. */
+  medicalAccess?: boolean;
 };
 
 export type MedicalRecord = {

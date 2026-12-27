@@ -41,6 +41,7 @@ export const appointmentInclude = {
       firstName: true,
       lastName: true,
       clinicId: true,
+      clinic: { select: { id: true, name: true, shortName: true } },
       specialization: { select: { id: true, name: true } },
     },
   },
@@ -193,7 +194,7 @@ export class AppointmentsService {
   async list(user: AuthUser, q: AppointmentsQueryDto) {
     const actor = await this.actors.resolve(user);
 
-    const scope = this.scopeFor(actor);
+    const scope = this.scopeFor(actor, 'view');
     const where: Prisma.AppointmentWhereInput = {
       AND: [
         scope,
@@ -219,12 +220,17 @@ export class AppointmentsService {
       }),
       this.prisma.appointment.count({ where }),
     ]);
-    return paged(data, total, q);
+    return paged(
+      data.map((a) => this.withEditable(actor, a)),
+      total,
+      q,
+    );
   }
 
   async get(user: AuthUser, id: number) {
     const actor = await this.actors.resolve(user);
-    return this.loadForActor(actor, id);
+    const appt = await this.loadForActor(actor, id, 'view');
+    return this.withEditable(actor, appt);
   }
 
   /** REQUESTED -> CONFIRMED (doctor, assistant of the clinic, admin). */
@@ -397,23 +403,45 @@ export class AppointmentsService {
 
   // ---------------------------------------------------------------- helpers
 
-  /** Which appointments the actor may see at all. */
-  private scopeFor(actor: Actor): Prisma.AppointmentWhereInput {
+  /**
+   * Which appointments the actor may reach. Staff can VIEW appointments of
+   * every clinic (the clinic is shown next to each one), but can only
+   * MANAGE the ones of their own scope: a doctor his own, an assistant the
+   * clinic's, an admin all.
+   */
+  private scopeFor(
+    actor: Actor,
+    mode: 'view' | 'manage' = 'manage',
+  ): Prisma.AppointmentWhereInput {
     switch (actor.role) {
       case 'PATIENT':
         return { patientId: actor.patientId };
       case 'DOCTOR':
-        return { doctorId: actor.doctorId };
+        return mode === 'view' ? {} : { doctorId: actor.doctorId };
       case 'ASSISTANT':
-        return { doctor: { clinicId: actor.clinicId } };
+        return mode === 'view' ? {} : { doctor: { clinicId: actor.clinicId } };
       default:
         return {};
     }
   }
 
-  async loadForActor(actor: Actor, id: number): Promise<AppointmentFull> {
+  /** Tells the UI whether the actor may change this appointment. */
+  private withEditable(actor: Actor, appt: AppointmentFull) {
+    const own =
+      actor.role === 'ADMIN' ||
+      (actor.role === 'DOCTOR' && appt.doctorId === actor.doctorId) ||
+      (actor.role === 'ASSISTANT' && appt.doctor.clinicId === actor.clinicId) ||
+      (actor.role === 'PATIENT' && appt.patientId === actor.patientId);
+    return { ...appt, editable: own };
+  }
+
+  async loadForActor(
+    actor: Actor,
+    id: number,
+    mode: 'view' | 'manage' = 'manage',
+  ): Promise<AppointmentFull> {
     const appt = await this.prisma.appointment.findFirst({
-      where: { AND: [{ id }, this.scopeFor(actor)] },
+      where: { AND: [{ id }, this.scopeFor(actor, mode)] },
       include: appointmentInclude,
     });
     if (!appt) throw new NotFoundException('Appointment not found.');

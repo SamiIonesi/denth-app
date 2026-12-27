@@ -14,27 +14,29 @@ import { PrismaService } from '../prisma/prisma.service';
 export class MedicalAccessService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** True when the actor is a doctor of a clinic linked to the patient. */
+  async hasDoctorLink(actor: Actor, patientId: number): Promise<boolean> {
+    if (actor.role !== 'DOCTOR' || !actor.clinicId) return false;
+    const link = await this.prisma.patient.findFirst({
+      where: {
+        id: patientId,
+        OR: [
+          { preferredClinicId: actor.clinicId },
+          { appointments: { some: { doctor: { clinicId: actor.clinicId } } } },
+        ],
+      },
+      select: { id: true },
+    });
+    return link !== null;
+  }
+
   /** `write` = false means read access is enough. */
   async assertPatientAccess(actor: Actor, patientId: number, write = false) {
     if (actor.role === 'PATIENT') {
       if (!write && actor.patientId === patientId) return;
       throw new ForbiddenException('You cannot access this medical data.');
     }
-    if (actor.role === 'DOCTOR' && actor.clinicId) {
-      const link = await this.prisma.patient.findFirst({
-        where: {
-          id: patientId,
-          OR: [
-            { preferredClinicId: actor.clinicId },
-            {
-              appointments: { some: { doctor: { clinicId: actor.clinicId } } },
-            },
-          ],
-        },
-        select: { id: true },
-      });
-      if (link) return;
-    }
+    if (await this.hasDoctorLink(actor, patientId)) return;
     throw new ForbiddenException('You cannot access this medical data.');
   }
 

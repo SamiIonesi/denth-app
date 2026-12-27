@@ -7,6 +7,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { Actor, ActorService } from '../common/actor.service';
 import { AuthUser } from '../common/auth-user';
 import { pageArgs, paged } from '../common/pagination';
+import { MedicalAccessService } from '../medical/medical-access.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PatientsQueryDto } from './dto/users.dto';
 
@@ -15,9 +16,10 @@ export class PatientsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly actors: ActorService,
+    private readonly medicalAccess: MedicalAccessService,
   ) {}
 
-  /** Patients of the staff member's clinic (admin sees everyone). */
+  /** Patients visible to staff (contact data only, from every clinic). */
   async list(user: AuthUser, q: PatientsQueryDto) {
     const actor = await this.actors.resolve(user);
 
@@ -54,18 +56,21 @@ export class PatientsService {
       select: this.select(actor),
     });
     if (!patient) throw new NotFoundException('Patient not found.');
-    return patient;
+    // Tells the UI whether the medical tabs may be opened (own-clinic doctors only).
+    const medicalAccess = await this.medicalAccess.hasDoctorLink(actor, id);
+    return { ...patient, medicalAccess };
   }
 
+  /**
+   * Contact data is shared across clinics (staff can find a patient who
+   * books in another clinic). Medical data stays protected separately by
+   * MedicalAccessService, so no clinic filter is applied here.
+   */
   private clinicScope(actor: Actor): Prisma.PatientWhereInput {
-    if (actor.role === 'ADMIN') return {};
-    if (!actor.clinicId) throw new ForbiddenException();
-    return {
-      OR: [
-        { appointments: { some: { doctor: { clinicId: actor.clinicId } } } },
-        { preferredClinicId: actor.clinicId },
-      ],
-    };
+    if (actor.role !== 'ADMIN' && !actor.clinicId) {
+      throw new ForbiddenException();
+    }
+    return {};
   }
 
   /** Assistants do not get the national id / birth date. */

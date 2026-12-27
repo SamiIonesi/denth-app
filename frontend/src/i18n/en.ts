@@ -221,6 +221,9 @@ const en: typeof ro = {
     booked: 'Appointment created.',
     conflict: 'The appointment changed in the meantime. Reload the list.',
     slotTaken: 'That time is no longer free. Pick another.',
+    clinic: 'Clinic',
+    allClinics: 'All clinics',
+    otherClinic: 'Appointment of another clinic: you can see it but not change it.',
   },
   availability: {
     title: 'Working hours',
@@ -246,6 +249,7 @@ const en: typeof ro = {
     back: 'Back to patients',
     contact: 'Contact details',
     birthDate: 'Date of birth',
+    noMedicalAccess: 'The record, treatments and payments are visible only to doctors of the clinics the patient is linked to (an appointment or a preferred clinic).',
   },
   record: {
     title: 'Medical record',

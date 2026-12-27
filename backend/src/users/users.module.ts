@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MedicalModule } from '../medical/medical.module';
 import { AssistantsController } from './assistants.controller';
 import { DoctorsController } from './doctors.controller';
 import { DoctorsService } from './doctors.service';
@@ -8,6 +9,7 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 @Module({
+  imports: [MedicalModule],
   controllers: [
     UsersController,
     DoctorsController,
