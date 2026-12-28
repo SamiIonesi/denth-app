@@ -16,6 +16,7 @@ import { ClinicsModule } from './clinics/clinics.module';
 import { MedicalServicesModule } from './medical-services/medical-services.module';
 import { UsersModule } from './users/users.module';
 import { AvailabilityModule } from './availability/availability.module';
+import { WaitingListModule } from './waiting-list/waiting-list.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { MedicalModule } from './medical/medical.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -51,6 +52,7 @@ import { HealthController } from './health/health.controller';
     UsersModule,
     AvailabilityModule,
     AppointmentsModule,
+    WaitingListModule,
     MedicalModule,
     PaymentsModule,
     StockModule,

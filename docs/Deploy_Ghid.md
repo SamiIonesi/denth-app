@@ -75,3 +75,11 @@ Aplicatia salveaza documentele intr-un bucket compatibil S3 cand variabila `S3_B
 3. In Render, la serviciul `denth-api`, sectiunea Environment, se adauga: `S3_BUCKET` (numele bucketului), `S3_ENDPOINT` (adresa de la pasul 2), `S3_REGION` = `auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Cheile se introduc doar in Render, niciodata in cod sau in chat.
 4. Dupa redeploy, se incarca un document, se face "Manual Deploy" din nou si se verifica ca documentul se mai descarca.
 Documentele incarcate inainte de activare raman pe disc si nu mai sunt accesibile dupa activare (se reincarca).
+
+## Plati cu Stripe (optional, mod test)
+Fara chei Stripe, aplicatia foloseste o pagina de plata simulata. Pentru plati reale in mod test:
+1. Cont pe stripe.com, cu comutatorul "Test mode" pornit. Din Developers > API keys se copiaza cheia secreta de test (`sk_test_...`).
+2. Developers > Webhooks > Add endpoint: adresa `https://denth-api.onrender.com/payments/webhook/stripe`, evenimentele `checkout.session.completed` si `checkout.session.expired`. Se copiaza "Signing secret" (`whsec_...`).
+3. In Render, la `denth-api`, se adauga `STRIPE_SECRET_KEY` si `STRIPE_WEBHOOK_SECRET`. Cheile se introduc doar in Render, niciodata in cod sau in chat.
+4. Dupa redeploy, un pacient plateste un tratament cu cardul de test `4242 4242 4242 4242` (orice data viitoare si orice CVC). Dupa plata ajunge pe pagina "Rezultatul platii", care asteapta confirmarea webhook-ului.
+Migratia pentru lista de asteptare (`20261228120000_waiting_list`) se aplica singura la deploy (`prisma migrate deploy` din `render:build`).

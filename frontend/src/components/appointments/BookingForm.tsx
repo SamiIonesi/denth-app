@@ -83,7 +83,13 @@ export function BookingForm({ patientId, blocked, doctors, initialDoctorId, onDo
           </Select>
         )}
       </Field>
-      <SlotPicker doctorId={doctorId || undefined} serviceId={serviceId || undefined} value={start} onChange={setStart} />
+      <SlotPicker
+        doctorId={doctorId || undefined}
+        serviceId={serviceId || undefined}
+        value={start}
+        onChange={setStart}
+        allowWaiting={!patientId}
+      />
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancel && (
           <Button variant="secondary" onClick={onCancel}>

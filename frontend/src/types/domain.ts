@@ -139,3 +139,22 @@ export type ChatMessage = {
   sentAt: string;
   read: boolean;
 };
+
+export type WaitingEntry = {
+  id: number;
+  date: string;
+  notifiedAt: string | null;
+  doctor: { id: number; firstName: string; lastName: string; clinic: Clinic };
+  clinicMedicalService: { id: number; medicalService: { name: string } };
+};
+
+export type AuditEntry = {
+  id: number;
+  userId: number | null;
+  action: 'CREATE' | 'UPDATE' | 'DELETE';
+  affectedEntity: string;
+  affectedEntityId: number;
+  oldValue: unknown;
+  newValue: unknown;
+  timestamp: string;
+};

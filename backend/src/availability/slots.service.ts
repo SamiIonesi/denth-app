@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import {
   addDays,
@@ -132,6 +136,39 @@ export class SlotsService {
   }
 
   /** True when `start` is one of the currently free slots. */
+  /**
+   * The doctor and the service a booking (or a waiting-list entry) refers to, checked together:
+   * the doctor must be active, the service offered in his clinic and within his specialization.
+   */
+  async resolveTarget(doctorId: number, clinicMedicalServiceId: number) {
+    const doctor = await this.prisma.doctor.findUnique({
+      where: { id: doctorId },
+    });
+    if (!doctor || !doctor.active)
+      throw new NotFoundException('Doctor not found.');
+
+    const cms = await this.prisma.clinicMedicalService.findUnique({
+      where: { id: clinicMedicalServiceId },
+      include: { medicalService: true },
+    });
+    if (!cms || cms.clinicId !== doctor.clinicId) {
+      throw new BadRequestException(
+        'The service is not offered in the clinic of this doctor.',
+      );
+    }
+    const serviceSpec = cms.medicalService.specializationId;
+    if (serviceSpec && serviceSpec !== doctor.specializationId) {
+      throw new BadRequestException(
+        'This doctor does not perform the selected service.',
+      );
+    }
+    return {
+      doctor,
+      cms,
+      durationMin: cms.medicalService.estimatedDurationMin,
+    };
+  }
+
   async isSlotFree(
     doctorId: number,
     start: Date,

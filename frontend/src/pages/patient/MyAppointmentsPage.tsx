@@ -2,6 +2,7 @@ import { CalendarPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { WaitingListPanel } from '@/components/appointments/WaitingListPanel';
 import { RescheduleModal } from '@/components/appointments/RescheduleModal';
 import { ReviewModal } from '@/components/appointments/ReviewModal';
 import { StatusBadge } from '@/components/ui/badge';
@@ -85,6 +86,7 @@ export default function MyAppointmentsPage() {
           </>
         )}
       </QueryState>
+      <WaitingListPanel />
       <RescheduleModal appointment={moving} onClose={() => setMoving(null)} />
       <ReviewModal appointment={reviewing} onClose={() => setReviewing(null)} />
       <ConfirmModal

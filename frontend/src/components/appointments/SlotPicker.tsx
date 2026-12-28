@@ -2,15 +2,23 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/components/ui/field';
 import { QueryState } from '@/components/ui/query-state';
+import { JoinWaitingListButton } from './JoinWaitingListButton';
 import { today } from '@/lib/format';
 import { useApiQuery } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 import type { Slots } from '@/types/domain';
 
-type Props = { doctorId?: number; serviceId?: number; value: string | null; onChange: (start: string) => void };
+type Props = {
+  doctorId?: number;
+  serviceId?: number;
+  value: string | null;
+  onChange: (start: string) => void;
+  /** Patients only: offer the waiting list when the chosen day has no free slot. */
+  allowWaiting?: boolean;
+};
 
 /** Pick a day, then one of the doctor's free 30-minute slots (the same grid the patient sees). */
-export function SlotPicker({ doctorId, serviceId, value, onChange }: Props) {
+export function SlotPicker({ doctorId, serviceId, value, onChange, allowWaiting }: Props) {
   const { t } = useTranslation();
   const [date, setDate] = useState(today());
   const ready = Boolean(doctorId && serviceId && date);
@@ -31,7 +39,12 @@ export function SlotPicker({ doctorId, serviceId, value, onChange }: Props) {
         <QueryState query={slots}>
           {(data) =>
             data.slots.length === 0 ? (
-              <p className="text-sm text-ink-soft">{t('appointments.noSlots')}</p>
+              <div className="space-y-3">
+                <p className="text-sm text-ink-soft">{t('appointments.noSlots')}</p>
+                {allowWaiting && doctorId && serviceId && (
+                  <JoinWaitingListButton doctorId={doctorId} serviceId={serviceId} date={date} />
+                )}
+              </div>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('appointments.slots')}>
                 {data.slots.map((slot) => (

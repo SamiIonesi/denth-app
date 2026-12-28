@@ -15,6 +15,7 @@ import { formatLocalBoth, utcToLocal } from '../common/time.util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { WaitingListService } from '../waiting-list/waiting-list.service';
 import {
   AppointmentsQueryDto,
   CreateAppointmentDto,
@@ -69,6 +70,7 @@ export class AppointmentsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly realtime: RealtimeGateway,
+    private readonly waitingList: WaitingListService,
   ) {}
 
   /**
@@ -95,35 +97,16 @@ export class AppointmentsService {
       patientId = patient.id;
     }
 
-    const doctor = await this.prisma.doctor.findUnique({
-      where: { id: dto.doctorId },
-    });
-    if (!doctor || !doctor.active) {
-      throw new NotFoundException('Doctor not found.');
-    }
+    const { doctor, cms, durationMin } = await this.slots.resolveTarget(
+      dto.doctorId,
+      dto.clinicMedicalServiceId,
+    );
     if (!isPatient) this.actors.assertClinicAccess(actor, doctor.clinicId);
-
-    const cms = await this.prisma.clinicMedicalService.findUnique({
-      where: { id: dto.clinicMedicalServiceId },
-      include: { medicalService: true },
-    });
-    if (!cms || cms.clinicId !== doctor.clinicId) {
-      throw new BadRequestException(
-        'The service is not offered in the clinic of this doctor.',
-      );
-    }
-    const serviceSpec = cms.medicalService.specializationId;
-    if (serviceSpec && serviceSpec !== doctor.specializationId) {
-      throw new BadRequestException(
-        'This doctor does not perform the selected service.',
-      );
-    }
 
     const start = new Date(dto.dateTime);
     if (start.getTime() <= Date.now()) {
       throw new BadRequestException('The appointment must be in the future.');
     }
-    const durationMin = cms.medicalService.estimatedDurationMin;
 
     const appointment = await this.prisma.$transaction(async (tx) => {
       // Serialises concurrent bookings for the same doctor.
@@ -164,6 +147,11 @@ export class AppointmentsService {
     });
 
     this.realtime.emitSlotsChanged(doctor.id, utcToLocal(start).dateStr);
+    await this.waitingList.clearFor(
+      patientId,
+      doctor.id,
+      utcToLocal(start).dateStr,
+    );
 
     const when = formatLocalBoth(start);
     if (isPatient) {
@@ -276,6 +264,10 @@ export class AppointmentsService {
       appt.doctorId,
       utcToLocal(appt.dateTime).dateStr,
     );
+    await this.waitingList.slotFreed(
+      appt.doctorId,
+      utcToLocal(appt.dateTime).dateStr,
+    );
 
     const when = formatLocalBoth(appt.dateTime);
     if (actor.role === 'PATIENT') {
@@ -359,6 +351,7 @@ export class AppointmentsService {
     });
 
     this.realtime.emitSlotsChanged(appt.doctorId, oldDate);
+    await this.waitingList.slotFreed(appt.doctorId, oldDate);
     this.realtime.emitSlotsChanged(appt.doctorId, utcToLocal(start).dateStr);
 
     const when = formatLocalBoth(start);

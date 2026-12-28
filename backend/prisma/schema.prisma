@@ -236,6 +236,7 @@ model Patient {
   city            City?          @relation(fields: [cityId], references: [id], onDelete: SetNull)
   medicalRecord   MedicalRecord?
   appointments    Appointment[]
+  waitingList     WaitingListEntry[]
   payments        Payment[]
   reviews         Review[]
 
@@ -260,6 +261,7 @@ model Doctor {
   availabilities  DoctorAvailability[]
   timeOffs        DoctorTimeOff[]
   appointments    Appointment[]
+  waitingList     WaitingListEntry[]
   treatments      Treatment[]
   orders          Order[]
   reviews         Review[]
@@ -304,6 +306,7 @@ model ClinicMedicalService {
   clinic         Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   medicalService MedicalService @relation(fields: [medicalServiceId], references: [id], onDelete: Restrict)
   appointments   Appointment[]
+  waitingList    WaitingListEntry[]
   treatmentItems TreatmentItem[]
 
   @@unique([clinicId, medicalServiceId])
@@ -365,6 +368,25 @@ model Appointment {
   // este un index UNIQUE PARTIAL - Prisma nu-l poate exprima in schema.
   // Se adauga manual in migratie (vezi instructiuni dupa "prisma migrate dev").
   @@map("Appointment")
+}
+
+/// A patient waiting for a free slot of one doctor on one day (the day was full when they joined).
+model WaitingListEntry {
+  id                     Int       @id @default(autoincrement()) @map("_pk_WaitingListEntryId")
+  patientId              Int       @map("_fk_PatientId")
+  doctorId               Int       @map("_fk_DoctorId")
+  clinicMedicalServiceId Int       @map("_fk_ClinicMedicalServiceId")
+  date                   DateTime  @map("WaitingListEntryDate") @db.Date
+  notifiedAt             DateTime? @map("WaitingListEntryNotifiedAt")
+  createdAt              DateTime  @default(now()) @map("WaitingListEntryCreatedAt")
+
+  patient              Patient              @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor               Doctor               @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  clinicMedicalService ClinicMedicalService @relation(fields: [clinicMedicalServiceId], references: [id], onDelete: Cascade)
+
+  @@unique([patientId, doctorId, date])
+  @@index([doctorId, date])
+  @@map("WaitingListEntry")
 }
 
 model MedicalRecord {

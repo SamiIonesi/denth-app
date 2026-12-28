@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AuditPanel } from '@/components/admin/AuditPanel';
 import { ClinicsPanel } from '@/components/admin/ClinicsPanel';
 import { InvitationsPanel } from '@/components/admin/InvitationsPanel';
 import { PricesPanel } from '@/components/admin/PricesPanel';
@@ -8,8 +9,8 @@ import { UsersPanel } from '@/components/admin/UsersPanel';
 import { PageHeader } from '@/components/ui/page-header';
 import { Tabs } from '@/components/ui/tabs';
 
-type Tab = 'invitations' | 'users' | 'clinics' | 'services' | 'prices';
-const TABS: Tab[] = ['invitations', 'users', 'clinics', 'services', 'prices'];
+type Tab = 'invitations' | 'users' | 'clinics' | 'services' | 'prices' | 'audit';
+const TABS: Tab[] = ['invitations', 'users', 'clinics', 'services', 'prices', 'audit'];
 
 export default function AdminPage() {
   const { t } = useTranslation();
@@ -23,6 +24,7 @@ export default function AdminPage() {
       {tab === 'clinics' && <ClinicsPanel />}
       {tab === 'services' && <ServicesPanel />}
       {tab === 'prices' && <PricesPanel />}
+      {tab === 'audit' && <AuditPanel />}
     </div>
   );
 }

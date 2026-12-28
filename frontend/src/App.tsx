@@ -24,6 +24,8 @@ const ReportsPage = lazy(() => import('@/pages/medic/ReportsPage'));
 const BookAppointmentPage = lazy(() => import('@/pages/patient/BookAppointmentPage'));
 const MyAppointmentsPage = lazy(() => import('@/pages/patient/MyAppointmentsPage'));
 const MyRecordPage = lazy(() => import('@/pages/patient/MyRecordPage'));
+const PricesPage = lazy(() => import('@/pages/patient/PricesPage'));
+const PaymentResultPage = lazy(() => import('@/pages/patient/PaymentResultPage'));
 const MockCheckoutPage = lazy(() => import('@/pages/patient/MockCheckoutPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
@@ -66,6 +68,8 @@ export default function App() {
               <Route path="/my/appointments" element={<MyAppointmentsPage />} />
               <Route path="/my/record" element={<MyRecordPage />} />
               <Route path="/payments/mock-checkout" element={<MockCheckoutPage />} />
+              <Route path="/payments/result" element={<PaymentResultPage />} />
+              <Route path="/prices" element={<PricesPage />} />
             </Route>
 
             {/* The payments list is shared: staff see the ledger, a patient sees their own payments. */}
