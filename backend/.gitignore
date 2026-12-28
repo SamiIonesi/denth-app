@@ -6,3 +6,4 @@ node_modules
 
 # Uploaded medical documents (never commit patient files)
 /uploads
+/uploads_scenarios
