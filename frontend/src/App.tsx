@@ -17,6 +17,7 @@ const AvailabilityPage = lazy(() => import('@/pages/medic/AvailabilityPage'));
 const PatientsPage = lazy(() => import('@/pages/medic/PatientsPage'));
 const PatientDetailPage = lazy(() => import('@/pages/medic/PatientDetailPage'));
 const PaymentsPage = lazy(() => import('@/pages/medic/PaymentsPage'));
+const ChatPage = lazy(() => import('@/pages/app/ChatPage'));
 const AdminPage = lazy(() => import('@/pages/admin/AdminPage'));
 const StockPage = lazy(() => import('@/pages/medic/StockPage'));
 const ReportsPage = lazy(() => import('@/pages/medic/ReportsPage'));
@@ -70,6 +71,9 @@ export default function App() {
             {/* The payments list is shared: staff see the ledger, a patient sees their own payments. */}
             <Route element={<RequireRole roles={['DOCTOR', 'ADMIN', 'PATIENT']} />}>
               <Route path="/payments" element={<PaymentsPage />} />
+            </Route>
+            <Route element={<RequireRole roles={['PATIENT', 'DOCTOR', 'ASSISTANT']} />}>
+              <Route path="/chat" element={<ChatPage />} />
             </Route>
             <Route element={<RequireRole roles={['ADMIN']} />}>
               <Route path="/admin" element={<AdminPage />} />

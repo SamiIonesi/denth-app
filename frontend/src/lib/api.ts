@@ -1,4 +1,4 @@
-const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
 const ACCESS_KEY = 'denth.access';
 const REFRESH_KEY = 'denth.refresh';
@@ -60,7 +60,7 @@ function refreshAccessToken(): Promise<boolean> {
     const refreshToken = tokens.refresh;
     if (!refreshToken) return false;
     try {
-      const res = await fetch(`${BASE_URL}/auth/refresh`, {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
@@ -82,7 +82,7 @@ function refreshAccessToken(): Promise<boolean> {
 async function request(path: string, { method = 'GET', body, auth = true }: RequestOptions): Promise<Response> {
   const isForm = body instanceof FormData;
   const send = () =>
-    fetch(`${BASE_URL}${path}`, {
+    fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: {
         ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),

@@ -115,3 +115,27 @@ export type AdminUser = { id: number; email: string; role: Role; emailVerified: 
 export type City = { id: number; name: string; countyId: number };
 export type ClinicFull = Clinic & { street: string; streetNo: string; postalCode: string; phoneNo: string; email: string; city: { id: number; name: string } };
 export type CatalogService = { id: number; name: string; description: string; estimatedDurationMin: number; specialization: Specialization | null };
+
+export type NotificationItem = {
+  id: number;
+  type: 'APPOINTMENT_REMINDER' | 'STOCK_ALERT' | 'ACCOUNT' | 'GENERAL';
+  message: string;
+  read: boolean;
+  createdAt: string;
+};
+
+export type ChatContact = { userId: number; name: string; role: 'DOCTOR' | 'PATIENT' };
+export type ChatConversation = {
+  otherUserId: number;
+  name: string;
+  unread: number;
+  lastMessage: ChatMessage;
+};
+export type ChatMessage = {
+  id: number;
+  senderId: number;
+  receiverId: number;
+  content: string;
+  sentAt: string;
+  read: boolean;
+};
