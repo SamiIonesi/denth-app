@@ -1,3 +1,4 @@
+import type { Role } from '@/auth/types';
 /** Shapes returned by the backend, as the screens use them (verified against the running API). */
 export type PersonRef = { id: number; firstName: string; lastName: string };
 export type Specialization = { id: number; name: string };
@@ -108,3 +109,9 @@ export type Order = {
 };
 
 export type Clinic = { id: number; name: string; shortName: string };
+
+export type AdminInvitation = { id: number; email: string; role: 'DOCTOR' | 'ASSISTANT' | 'ADMIN'; clinicId: number | null; expiresAt: string; usedAt: string | null };
+export type AdminUser = { id: number; email: string; role: Role; emailVerified: boolean; active: boolean; createdAt: string };
+export type City = { id: number; name: string; countyId: number };
+export type ClinicFull = Clinic & { street: string; streetNo: string; postalCode: string; phoneNo: string; email: string; city: { id: number; name: string } };
+export type CatalogService = { id: number; name: string; description: string; estimatedDurationMin: number; specialization: Specialization | null };
