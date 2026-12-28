@@ -9,7 +9,7 @@ Regula generala: parolele, cheile si secretele nu se scriu niciodata in chat, in
 ## 0. Note generale
 - Render gratuit blocheaza porturile SMTP (465/587), deci trimiterea de email prin SMTP (inclusiv Gmail) nu functioneaza acolo. Emailul pleaca printr-un API pe HTTPS (Brevo).
 - Render gratuit adoarme serverul dupa ~15 minute fara trafic; prima cerere dupa pauza dureaza cam un minut.
-- Documentele medicale (radiografii, retete) se salveaza pe discul serverului, care pe Render gratuit se sterge la fiecare repornire. Pentru teste este acceptabil; pentru folosire reala este nevoie de stocare externa (pas ulterior).
+- Documentele medicale (radiografii, retete) se salveaza pe discul serverului, care pe Render gratuit se sterge la fiecare repornire. Pentru teste este acceptabil; pentru folosire reala se activeaza stocarea externa descrisa in sectiunea "Stocare externa documente" de la finalul ghidului.
 - Linkurile din email folosesc valoarea `FRONTEND_URL`. Daca aceasta se schimba, linkurile trimise anterior nu mai functioneaza.
 
 ## 1. Baza de date (Neon)
@@ -67,3 +67,11 @@ Regula generala: parolele, cheile si secretele nu se scriu niciodata in chat, in
 - **Schimbarea unei variabile de mediu in Render:** Environment > Edit > Save, rebuild, and deploy (serviciul reporneste automat).
 - **Deploy nou:** push pe `master`; Render si Netlify reconstruiesc automat.
 - **Nu se expun in chat, in Git sau in capturi de ecran:** `DATABASE_URL`, `ADMIN_PASSWORD`, `BREVO_API_KEY`, secretele JWT. Daca au fost expuse, se schimba.
+
+## Stocare externa documente (optional, recomandat)
+Aplicatia salveaza documentele intr-un bucket compatibil S3 cand variabila `S3_BUCKET` este setata; altfel le pastreaza pe disc.
+1. Cont pe cloudflare.com, sectiunea R2 Object Storage (are plan gratuit). Se creeaza un bucket privat, de exemplu `denth-documents`.
+2. In R2 se creeaza un API Token cu permisiunea "Object Read & Write" pentru acel bucket. Se noteaza Access Key ID, Secret Access Key si adresa endpoint (`https://<ID_CONT>.r2.cloudflarestorage.com`).
+3. In Render, la serviciul `denth-api`, sectiunea Environment, se adauga: `S3_BUCKET` (numele bucketului), `S3_ENDPOINT` (adresa de la pasul 2), `S3_REGION` = `auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Cheile se introduc doar in Render, niciodata in cod sau in chat.
+4. Dupa redeploy, se incarca un document, se face "Manual Deploy" din nou si se verifica ca documentul se mai descarca.
+Documentele incarcate inainte de activare raman pe disc si nu mai sunt accesibile dupa activare (se reincarca).

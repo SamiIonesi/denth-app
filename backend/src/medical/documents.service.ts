@@ -4,7 +4,7 @@ import {
   NotFoundException,
   StreamableFile,
 } from '@nestjs/common';
-import { createReadStream, existsSync, mkdirSync } from 'fs';
+import { existsSync, mkdirSync } from 'fs';
 import { open, unlink } from 'fs/promises';
 import { join } from 'path';
 import { MedicalDocumentType } from '../../generated/prisma/client';
@@ -13,6 +13,7 @@ import { ActorService } from '../common/actor.service';
 import { AuthUser } from '../common/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { MedicalAccessService } from './medical-access.service';
+import { DocumentStorage } from './storage/document-storage';
 import { TreatmentsService } from './treatments.service';
 
 /** Uploaded files live OUTSIDE any public folder; only this service serves them. */
@@ -58,6 +59,7 @@ export class DocumentsService {
     private readonly access: MedicalAccessService,
     private readonly treatments: TreatmentsService,
     private readonly audit: AuditService,
+    private readonly storage: DocumentStorage,
   ) {}
 
   async upload(
@@ -94,14 +96,20 @@ export class DocumentsService {
         throw new BadRequestException('File content does not match its type.');
       }
 
-      const document = await this.prisma.medicalDocument.create({
-        data: {
-          treatmentId,
-          uploadedById: user.userId,
-          type,
-          filePath: file.filename,
-        },
-      });
+      await this.storage.save(file.path, file.filename);
+      const document = await this.prisma.medicalDocument
+        .create({
+          data: {
+            treatmentId,
+            uploadedById: user.userId,
+            type,
+            filePath: file.filename,
+          },
+        })
+        .catch(async (error) => {
+          await this.storage.remove(file.filename);
+          throw error;
+        });
       await this.audit.log({
         userId: user.userId,
         action: 'CREATE',
@@ -135,15 +143,13 @@ export class DocumentsService {
       document.treatment.medicalRecord.patientId,
     );
 
-    const path = join(UPLOAD_DIR, document.filePath);
-    if (!existsSync(path)) throw new NotFoundException('File is missing.');
-
+    const stream = await this.storage.read(document.filePath);
     const ext = document.filePath.slice(document.filePath.lastIndexOf('.'));
     const mime =
       Object.entries(ALLOWED_MIME).find(([, e]) => e === ext)?.[0] ??
       'application/octet-stream';
     return {
-      stream: new StreamableFile(createReadStream(path)),
+      stream: new StreamableFile(stream),
       mime,
       filename: `document-${document.id}${ext}`,
     };
@@ -159,7 +165,7 @@ export class DocumentsService {
     );
 
     await this.prisma.medicalDocument.delete({ where: { id } });
-    await unlink(join(UPLOAD_DIR, document.filePath)).catch(() => undefined);
+    await this.storage.remove(document.filePath);
     await this.audit.log({
       userId: user.userId,
       action: 'DELETE',
